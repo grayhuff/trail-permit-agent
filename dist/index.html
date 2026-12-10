@@ -8,63 +8,55 @@
       name="description"
       content="Plan six wilderness permits, apply manually on Recreation.gov, or download the Chrome extension to run the permit agent."
     />
-    <title>Trail Permit Agent · Field Station</title>
+    <title>Trail Permit Agent | Hiking permit planner</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <a class="skip" href="#field">Skip to field guide</a>
+    <a class="skip" href="#field">Skip to the trail guide</a>
     <header class="top">
       <div class="wrap topin">
-        <a class="brand" href="#field" aria-label="Trail Permit Agent home"
-          ><span class="brandicon" aria-hidden="true">⛰</span
-          ><span>Trail Permit Agent</span></a
-        >
-        <nav aria-label="Main">
-          <a href="#field">Field guide</a><a href="#planner">Trip planner</a
-          ><a href="#extension">Chrome extension</a><button id="savedBtn" class="navbtn">
-            Saved trips <b id="savedCount">0</b>
-          </button>
+        <a class="brand" href="#field" aria-label="Trail Permit Agent home">
+          <span class="brandmark" aria-hidden="true"><i></i></span>Trail Permit Agent
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#planner">Trip planner</a>
+          <a class="ext-nav" href="#extension">Chrome extension</a>
+          <button id="savedBtn" class="navbtn">Saved trips <b id="savedCount">0</b></button>
         </nav>
       </div>
     </header>
     <main class="wrap" id="field">
-      <section id="hero" class="hero" aria-labelledby="routeTitle">
-        <img id="heroImg" alt="" />
-        <div class="heroshade"></div>
-        <div class="herotop">
-          <span class="flag"><i></i> Wilderness permit series</span>
-          <div class="roundmark" aria-hidden="true">
-            <span>FIELD STATION</span><strong>✳</strong
-            ><span>PERMIT SEASON</span>
-          </div>
-        </div>
-        <div class="herobottom">
-          <div>
-            <div class="over" id="heroLoc"></div>
-            <h1 id="routeTitle"></h1>
-            <p id="tagline"></p>
-          </div>
+      <label class="mobile-picker" for="trailSelect">
+        Choose a trail
+        <select id="trailSelect"></select>
+      </label>
+      <section class="hero" aria-labelledby="routeTitle">
+        <div class="hero-copy">
+          <p class="location" id="heroLoc"></p>
+          <h1 id="routeTitle"></h1>
+          <p id="tagline"></p>
+          <dl class="quick-facts">
+            <div><dt>Entry fee</dt><dd id="entryFee"></dd></div>
+            <div><dt>Max. group</dt><dd id="groupLimit"></dd></div>
+          </dl>
           <div class="hero-actions">
-            <a id="manualLink" class="btn orange" target="_blank" rel="noopener">Apply manually on Recreation.gov</a>
-            <a class="extension-link" href="#extension">Get the Chrome extension</a>
+            <a id="manualLink" class="btn primary" target="_blank" rel="noopener">Apply on Recreation.gov <span aria-hidden="true">↗</span></a>
+            <a class="extension-link" href="#extension">Get the Chrome extension <span aria-hidden="true">↓</span></a>
           </div>
         </div>
+        <figure class="landscape">
+          <img id="heroImg" src="images/angels-landing.webp" fetchpriority="high" alt="" />
+          <figcaption><a id="photoCredit" target="_blank" rel="noopener"></a></figcaption>
+        </figure>
       </section>
       <section class="routebox" aria-labelledby="routesTitle">
-        <div class="sectionhead">
-          <h2 id="routesTitle">Choose a trail</h2>
-          <span class="mono">6 routes / Western U.S.</span>
-        </div>
-        <div
-          id="routes"
-          class="routes"
-          aria-label="Choose a featured trail"
-        ></div>
+        <h2 id="routesTitle">Choose a trail</h2>
+        <div id="routes" class="routes" aria-label="Featured trails"></div>
       </section>
       <div class="lower">
         <section class="brief card">
-          <div class="over ink">From the field guide</div>
+          <div class="eyebrow">Field guide</div>
           <h2 id="briefTitle">Permit briefing</h2>
           <p id="summary"></p>
           <dl id="facts"></dl>
@@ -75,8 +67,8 @@
           </details>
         </section>
         <section id="planner" class="card planner">
-          <div class="over ink">Personal trip planner</div>
-          <h2>Build a permit plan</h2>
+          <div class="eyebrow">Trip planner</div>
+          <h2>Plan your dates</h2>
           <form id="tripForm">
             <div class="formgrid">
               <label
@@ -122,11 +114,12 @@
       </div>
       <section id="extension" class="card extension-card" aria-labelledby="extensionTitle">
         <div>
+          <div class="eyebrow">Chrome extension</div>
           <h2 id="extensionTitle">Trail Permit Companion</h2>
           <p>Run the permit agent from desktop Chrome. Choose your hike and dates in the extension, then review the fees before you approve an entry.</p>
         </div>
         <div>
-          <a class="btn dark" href="./trail-permit-companion.zip" download="trail-permit-companion.zip">Download Chrome extension (.zip)</a>
+          <a class="btn dark" href="./trail-permit-companion.zip" download="trail-permit-companion.zip">Download extension (.zip) <span aria-hidden="true">↓</span></a>
           <details>
             <summary>Install and run in Chrome</summary>
             <ol>

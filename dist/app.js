@@ -99,12 +99,22 @@ function selectHike(h) {
   $("heroLoc").textContent = meta[3];
   $("tagline").textContent = meta[2];
   $("heroImg").src = asset(h);
-  $("heroImg").alt = credit(h)?.alt || h.name;
+  const photo = credit(h);
+  $("heroImg").alt = photo?.alt || h.name;
+  const photoLink = $("photoCredit");
+  photoLink.hidden = !photo;
+  if (photo) {
+    photoLink.href = photo.source;
+    photoLink.textContent = "Photo · " + photo.author;
+  }
+  $("entryFee").textContent = h.entryFee === null ? "See listing" : "$" + h.entryFee;
+  $("groupLimit").textContent = h.groupMax + " hikers";
+  $("trailSelect").value = h.id;
   $("briefTitle").textContent = meta[0] + " permit";
   $("summary").textContent = h.route;
   $("facts").innerHTML = [
-    ["Window", h.window],
-    ["Fees", h.fee],
+    ["Application window", h.window],
+    ["Permit fees", h.fee],
     ["Season", h.season],
   ]
     .map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + esc(v) + "</dd></div>")
@@ -142,18 +152,18 @@ function selectHike(h) {
   $("planOutput").replaceChildren();
   $("notes").value = "";
 }
-$("routes").innerHTML = HIKES.map(
-  (h) =>
-    '<button class="tile" data-id="' +
-    h.id +
-    '" aria-label="Explore ' +
-    esc(info[h.id][0]) +
-    '" aria-pressed="false"><img alt="" src="' +
-    asset(h) +
-    '"><strong>' +
-    esc(info[h.id][0]) +
-    "</strong></button>",
-).join("");
+for (const h of HIKES) {
+  $("trailSelect").add(new Option(info[h.id][0], h.id));
+}
+$("trailSelect").addEventListener("change", (event) => {
+  selectHike(hikeBy(event.target.value));
+});
+
+$("routes").innerHTML = HIKES.map((h) => `
+  <button type="button" class="tile" data-id="${esc(h.id)}" aria-pressed="false">
+    <span class="thumb"><img alt="" src="${asset(h)}"><span class="selected-check" aria-hidden="true">✓</span></span>
+    <span class="tile-copy"><strong>${esc(info[h.id][0])}</strong><small>${esc(h.state)}</small></span>
+  </button>`).join("");
 $("routes").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (b) selectHike(hikeBy(b.dataset.id));

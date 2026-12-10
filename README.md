@@ -1,10 +1,12 @@
 # Trail Permit Agent
 
-[Open the trail permit planner](https://grayhuff.github.io/trail-permit-agent/dist/)
+**[Open the live Trail Permit Planner](https://grayhuff.github.io/trail-permit-agent/)**
+
+Pick one of six Western hikes, check its permit rules, and apply on Recreation.gov. To run the agent in your own browser, [download the Chrome extension](https://grayhuff.github.io/trail-permit-agent/dist/trail-permit-companion.zip).
 
 ## Apply manually
 
-Choose a hike and select **Apply manually on Recreation.gov**. To compare dates first, enter your group size, dates and budget and choose **Prepare my plan**. The draft ranks eligible choices and links to the permit listing for that trip.
+Choose a hike and select **Apply on Recreation.gov**. To compare dates first, enter your group size, dates and budget and choose **Prepare my plan**. The draft ranks eligible choices and links to the permit listing for that trip.
 
 ## Run the Chrome extension
 
