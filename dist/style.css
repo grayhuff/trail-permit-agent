@@ -1058,3 +1058,11 @@ dialog::backdrop {
 .envelope.opening span {
   opacity: 0.4;
 }
+
+.run-desk{display:grid;gap:1rem}.run-route{font-weight:700;color:var(--green)}
+.run-card{padding:clamp(15px,3vw,24px);background:#f3f5e9;border:1px solid var(--line);border-radius:14px}
+.run-card h3{font:700 clamp(1.8rem,5vw,2.4rem)/1.05 var(--display);margin:.35rem 0 .65rem}
+.run-card p{margin:.65rem 0}.run-card .actions{margin-top:1rem}.run-card details{margin-top:.9rem}
+.run-card details summary{cursor:pointer;font-weight:700}.run-ranks{padding-inline-start:1.6rem}.run-ranks li{padding:.15rem 0}
+.run-code{font-family:var(--mono);overflow-wrap:anywhere}.run-desk .note:empty{display:none}
+.formbottom{flex-wrap:wrap}.navbtn[hidden]{display:none}

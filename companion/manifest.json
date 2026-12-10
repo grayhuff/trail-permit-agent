@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Trail Permit Companion",
+  "version": "1.0.0",
+  "description": "Run one trail lottery plan from the Trail Permit Agent website in your own browser.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://trail-permit-agent.huffuufffgir4.chatgpt.site/*",
+        "https://grayhuff.github.io/trail-permit-agent/dist/*",
+        "http://localhost:8765/*",
+        "http://127.0.0.1:8765/*"
+      ],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    },
+    { "matches": ["https://www.recreation.gov/*"], "js": ["official.js"] }
+  ]
+}

@@ -22,7 +22,7 @@
         >
         <nav aria-label="Main">
           <a href="#field">Field guide</a><a href="#planner">Trip planner</a
-          ><button id="savedBtn" class="navbtn">
+          ><button id="runStatus" class="navbtn" hidden>Run status</button><button id="savedBtn" class="navbtn">
             Saved trips <b id="savedCount">0</b>
           </button>
         </nav>
@@ -115,8 +115,8 @@
               ></textarea>
             </label>
             <div class="formbottom">
-              <button class="btn dark" type="submit">Prepare my plan</button
-              ><span>Entry fees per application</span>
+              <button class="btn dark" type="submit" id="runTrip">Run permit agent</button>
+              <button class="subbtn" type="submit">Prepare my plan</button>
             </div>
           </form>
           <div id="planOutput" aria-live="polite"></div>

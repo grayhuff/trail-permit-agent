@@ -1,3 +1,4 @@
+import { activeRun, closeRunner, runPlan, runWindow, showRunner } from "./runner.js";
 import { HIKES } from "./catalog.js";
 import { applicationUrl, browserTask } from "./browser-task.js";
 import {
@@ -203,6 +204,7 @@ function rankedLine(h, p) {
 }
 $("tripForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const launch = e.submitter?.id === "runTrip";
   const version = ++formVersion,
     active = hike;
   const input = {
@@ -264,11 +266,12 @@ $("tripForm").addEventListener("submit", async (e) => {
           esc(understood.join(", ") || "No supported preferences detected") +
           ". Review your original notes before entering.</p>"
         : "") +
-      '<div class="actions"><button class="btn dark" id="saveIt">Save trip</button><button class="subbtn" id="useAgent">Use browser agent</button><button class="subbtn" id="playMine">Play my trip’s demo</button>' +
+      '<div class="actions"><button class="btn dark" id="saveIt">Save trip</button><button class="subbtn" id="useAgent">Run permit agent</button><button class="subbtn" id="playMine">Play my trip’s demo</button>' +
       officialLink(active, plan) +
       "</div></div>";
     $("playMine").onclick = () => startFilm(plan);
-    $("useAgent").onclick = () => showBrowserTask(active, plan);
+    $("useAgent").onclick = () => launchRunner(active, plan);
+    if (launch) launchRunner(active, plan);
     $("saveIt").onclick = () => {
       const old = plans.find((p) => p.id === plan.id);
       if (old) plan = { ...plan, state: old.state };
@@ -289,9 +292,29 @@ $("tripForm").addEventListener("submit", async (e) => {
 });
 const sheet = $("sheet");
 function openSheet(title) {
+  closeRunner();
   $("sheetTitle").textContent = title;
   if (!sheet.open) sheet.showModal();
 }
+function rememberRun(current) {
+  $("runStatus").hidden = !current;
+}
+function launchRunner(h, draft, fromSaved = false) {
+  openSheet("Permit agent");
+  showRunner({body:$("sheetBody"), hike:h, plan:runPlan(h,draft,plans), windowInfo:runWindow(h,draft),
+    listing:applicationUrl(h,draft), onChange:rememberRun,
+    onFallback:()=>showBrowserTask(h,draft,fromSaved), onBack:fromSaved ? savedSheet : null});
+}
+sheet.addEventListener("close",closeRunner);
+$("runStatus").onclick = async () => {
+  const current=await activeRun();rememberRun(current);if(!current) return;
+  const h=hikeBy(current.plan.hike);if(!h) return;
+  openSheet("Permit agent");
+  showRunner({body:$("sheetBody"),hike:h,plan:current.plan,resumed:current,
+    windowInfo:{state:"closed",message:"Prepare a new trip to start another live run."},
+    listing:"https://www.recreation.gov/permits/"+current.plan.permit,onChange:rememberRun});
+};
+void activeRun().then(rememberRun);
 function showBrowserTask(hike, draft, fromSaved = false) {
   const {task, verifyOnly} = browserTask(hike, draft, plans);
   openSheet(verifyOnly ? "Check an existing entry" : "Use your browser agent");
@@ -391,7 +414,7 @@ function savedSheet() {
       b.onclick = fn;
       controls.append(b);
     };
-    button("Use browser agent", () => showBrowserTask(h, p, true));
+    button("Run permit agent", () => launchRunner(h, p, true));
     if (p.state === "Planned") button("Mark entered", () => update("Entered"));
     if (p.state === "Entered") {
       button("Record award", () => update("Awarded"));
