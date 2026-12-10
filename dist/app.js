@@ -1,12 +1,10 @@
-import { activeRun, closeRunner, runPlan, runWindow, showRunner } from "./runner.js";
 import { HIKES } from "./catalog.js";
-import { applicationUrl, browserTask } from "./browser-task.js";
+import { applicationUrl } from "./browser-task.js";
 import {
   makePlan,
   agencyClock,
   parsePreferences,
   pretty,
-  iso,
   shift,
   actionFor,
   calendarEvents,
@@ -27,42 +25,36 @@ const info = {
     "angels-landing",
     "A chain-lined ridge above the Virgin River.",
     "Zion National Park / Utah",
-    "Two hikers. Three days in Zion. Mornings preferred.",
   ],
   jmt: [
     "John Muir Trail",
     "jmt",
     "A southbound start through Yosemite’s high country.",
     "Yosemite National Park / California",
-    "Two backpackers want a Yosemite Valley start.",
   ],
   half: [
     "Half Dome",
     "half-dome",
     "One summer day on Yosemite’s granite cables.",
     "Yosemite National Park / California",
-    "Three friends have a week to reach the cables.",
   ],
   narrows: [
     "The Narrows",
     "narrows",
     "A top-down day through Zion’s river corridor.",
     "Zion National Park / Utah",
-    "Two hikers want the full top-down route in a day.",
   ],
   whitney: [
     "Mount Whitney",
     "whitney",
     "An overnight approach above the eastern Sierra.",
     "Inyo National Forest / California",
-    "Two backpackers want an overnight entry at Whitney Portal.",
   ],
   enchant: [
     "The Enchantments",
     "enchantments",
     "A night among the granite basins of the Core Zone.",
     "Alpine Lakes Wilderness / Washington",
-    "Three hikers want a night inside the Core Zone.",
   ],
 };
 const credits = await fetch("./credits.json")
@@ -92,6 +84,11 @@ function writePlans() {
   }
 }
 $("savedCount").textContent = plans.length;
+function refreshManualLink() {
+  const date = $("start").value;
+  $("manualLink").href = applicationUrl(hike, date ? {target: date} : null);
+}
+$("start").addEventListener("input", refreshManualLink);
 function selectHike(h) {
   if (!h) return;
   hike = h;
@@ -138,6 +135,7 @@ function selectHike(h) {
         ? summer
         : Number(today.slice(0, 4)) + 1 + "-07-14";
   $("start").value = s;
+  refreshManualLink();
   $("end").value = shift(s, 2);
   $("party").max = h.groupMax;
   $("party").value = Math.min(Number($("party").value) || 2, h.groupMax);
@@ -193,9 +191,8 @@ function scheduleText(p, h) {
   );
 }
 const officialLink = (h, p) =>
-  '<a class="subbtn" href="' +
-  esc(applicationUrl(h, p)) +
-  '" target="_blank" rel="noopener">Official application</a>';
+  '<a class="btn dark" href="' + esc(applicationUrl(h, p)) +
+  '" target="_blank" rel="noopener">Apply manually on Recreation.gov</a>';
 
 function rankedLine(h, p) {
   return (
@@ -204,7 +201,6 @@ function rankedLine(h, p) {
 }
 $("tripForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const launch = e.submitter?.id === "runTrip";
   const version = ++formVersion,
     active = hike;
   const input = {
@@ -266,12 +262,8 @@ $("tripForm").addEventListener("submit", async (e) => {
           esc(understood.join(", ") || "No supported preferences detected") +
           ". Review your original notes before entering.</p>"
         : "") +
-      '<div class="actions"><button class="btn dark" id="saveIt">Save trip</button><button class="subbtn" id="useAgent">Run permit agent</button><button class="subbtn" id="playMine">Play my trip’s demo</button>' +
-      officialLink(active, plan) +
-      "</div></div>";
-    $("playMine").onclick = () => startFilm(plan);
-    $("useAgent").onclick = () => launchRunner(active, plan);
-    if (launch) launchRunner(active, plan);
+      '<div class="actions">' + officialLink(active, plan) +
+      '<button class="subbtn" id="saveIt">Save trip</button></div></div>';
     $("saveIt").onclick = () => {
       const old = plans.find((p) => p.id === plan.id);
       if (old) plan = { ...plan, state: old.state };
@@ -292,57 +284,8 @@ $("tripForm").addEventListener("submit", async (e) => {
 });
 const sheet = $("sheet");
 function openSheet(title) {
-  closeRunner();
   $("sheetTitle").textContent = title;
   if (!sheet.open) sheet.showModal();
-}
-function rememberRun(current) {
-  $("runStatus").hidden = !current;
-}
-function launchRunner(h, draft, fromSaved = false) {
-  openSheet("Permit agent");
-  showRunner({body:$("sheetBody"), hike:h, plan:runPlan(h,draft,plans), windowInfo:runWindow(h,draft),
-    listing:applicationUrl(h,draft), onChange:rememberRun,
-    onFallback:()=>showBrowserTask(h,draft,fromSaved), onBack:fromSaved ? savedSheet : null});
-}
-sheet.addEventListener("close",closeRunner);
-$("runStatus").onclick = async () => {
-  const current=await activeRun();rememberRun(current);if(!current) return;
-  const h=hikeBy(current.plan.hike);if(!h) return;
-  openSheet("Permit agent");
-  showRunner({body:$("sheetBody"),hike:h,plan:current.plan,resumed:current,
-    windowInfo:{state:"closed",message:"Prepare a new trip to start another live run."},
-    listing:"https://www.recreation.gov/permits/"+current.plan.permit,onChange:rememberRun});
-};
-void activeRun().then(rememberRun);
-function showBrowserTask(hike, draft, fromSaved = false) {
-  const {task, verifyOnly} = browserTask(hike, draft, plans);
-  openSheet(verifyOnly ? "Check an existing entry" : "Use your browser agent");
-  const body = $("sheetBody");
-  body.innerHTML = '<p>Copy this trip into a ChatGPT Work conversation with browser access. The agent opens the official listing and checks your account for an existing entry.</p>' +
-    (verifyOnly ? '<p>A saved trip already records an entry for this draw. This task only checks its status.</p>' :
-    '<p>The agent will show you the dates and fees at checkout. You decide whether to submit.</p>') +
-    '<label for="browserTaskText">Browser task</label><textarea id="browserTaskText" rows="7" readonly></textarea>' +
-    '<div class="actions"><button class="btn dark" id="copyTask">Copy trip task</button><a class="subbtn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></div><p id="copyStatus" class="note" role="status"></p>';
-  const field = $("browserTaskText");
-  field.value = task;
-  $("copyTask").onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(task);
-      $("copyStatus").textContent = "Copied. Paste the task in your browser-enabled conversation.";
-    } catch {
-      field.focus();
-      field.select();
-      $("copyStatus").textContent = "The task is selected. Use your device’s Copy command.";
-    }
-  };
-  if (fromSaved) {
-    const back = document.createElement("button");
-    back.className = "subbtn";
-    back.textContent = "Back to saved trips";
-    back.onclick = savedSheet;
-    body.append(back);
-  }
 }
 $("creditsBtn").onclick = () => {
   openSheet("Field photography");
@@ -414,7 +357,6 @@ function savedSheet() {
       b.onclick = fn;
       controls.append(b);
     };
-    button("Run permit agent", () => launchRunner(h, p, true));
     if (p.state === "Planned") button("Mark entered", () => update("Entered"));
     if (p.state === "Entered") {
       button("Record award", () => update("Awarded"));
@@ -482,318 +424,4 @@ sheet.addEventListener("click", (e) => {
     )
       sheet.close();
   }
-});
-
-// The replay has its own clock and never mutates a real trip.
-const specimens = {
-  angels: ["2027-04-12", "2027-04-14", 2, "morning", "2026-12-10"],
-  jmt: ["2027-08-01", "2027-08-04", 2, "Happy Isles", "2026-12-10"],
-  half: ["2026-07-13", "2026-07-17", 3, "weekdays only", "2026-02-01"],
-  narrows: ["2026-08-15", "2026-08-15", 2, "", "2026-08-01"],
-  whitney: ["2026-08-17", "2026-08-20", 2, "", "2026-01-01"],
-  enchant: ["2026-09-14", "2026-09-16", 3, "", "2026-01-01"],
-};
-const durations = [3900, 5500, 3700, 5000, 0];
-const chapter = [
-  "The trailhead",
-  "The permit desk",
-  "Entry dispatched",
-  "Mail call",
-  "The next move",
-];
-let filmH,
-  filmPlan,
-  chapterIndex = 0,
-  timer,
-  deadline = 0,
-  remaining = 0,
-  paused = false,
-  won = true,
-  audio = null,
-  sounding = false;
-const lastBranch = new Map();
-function chime(notes) {
-  if (!sounding || !audio) return;
-  notes.forEach(([frequency, offset, length]) => {
-    const o = audio.createOscillator(),
-      v = audio.createGain(),
-      t = audio.currentTime + offset;
-    o.type = "sine";
-    o.frequency.setValueAtTime(frequency, t);
-    v.gain.setValueAtTime(0.0001, t);
-    v.gain.exponentialRampToValueAtTime(0.055, t + 0.012);
-    v.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    o.connect(v).connect(audio.destination);
-    o.start(t);
-    o.stop(t + length + 0.02);
-  });
-}
-$("sound").onclick = async () => {
-  try {
-    if (!audio)
-      audio = new (window.AudioContext || window.webkitAudioContext)();
-    await audio.resume();
-    sounding = !sounding;
-    $("sound").textContent = sounding ? "Sound on" : "Sound off";
-    $("sound").setAttribute("aria-pressed", String(sounding));
-    if (sounding)
-      chime([
-        [392, 0, 0.2],
-        [587, 0.14, 0.25],
-      ]);
-  } catch {
-    $("sound").textContent = "Audio unavailable";
-  }
-};
-function particles() {
-  const box = $("bits");
-  box.replaceChildren();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (let i = 0; i < 50; i++) {
-    const p = document.createElement("i");
-    p.style.left = ((i * 39) % 101) + "%";
-    p.style.background = ["#f1c569", "#fb9868", "#d0e5b2", "#fff7ce"][i % 4];
-    p.style.animationDelay = (i % 7) * 0.09 + "s";
-    box.append(p);
-  }
-}
-function pauseFilm() {
-  if (chapterIndex === 4 || $("openMail")?.disabled) return;
-  paused = !paused;
-  if (paused) {
-    remaining = Math.max(30, deadline - performance.now());
-    clearTimeout(timer);
-  } else {
-    armTimer(remaining);
-  }
-  $("film").classList.toggle("paused", paused);
-  $("pause").textContent = paused ? "Resume" : "Pause";
-}
-function armTimer(time) {
-  clearTimeout(timer);
-  remaining = time;
-  deadline = performance.now() + time;
-  if (time && !paused)
-    timer = setTimeout(
-      () => (chapterIndex === 3 ? revealEnvelope() : move(chapterIndex + 1)),
-      time,
-    );
-}
-function revealEnvelope() {
-  if (chapterIndex !== 3 || $("openMail")?.disabled) return;
-  clearTimeout(timer);
-  const mail = $("openMail");
-  if (!mail) {
-    move(4);
-    return;
-  }
-  mail.disabled = true;
-  mail.classList.add("opening");
-  chime([
-    [540, 0, 0.1],
-    [810, 0.09, 0.19],
-  ]);
-  timer = setTimeout(
-    () => move(4),
-    matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600,
-  );
-}
-function markup(i) {
-  const h = filmH,
-    p = filmPlan,
-    meta = info[h.id],
-    name = esc(meta[0]),
-    when = pretty(p.target);
-  const frame = (label, title, copy, extra = "") =>
-    '<div class="over">' +
-    esc(label) +
-    "</div><h2>" +
-    esc(title) +
-    "</h2><p>" +
-    esc(copy) +
-    "</p>" +
-    extra;
-  if (i === 0)
-    return frame(
-      meta[3],
-      meta[0],
-      customReplay
-        ? "Your trip is on the board. Follow the agent through a simulated draw."
-        : meta[4],
-      '<div class="ticketbits"><span>Trail date <b>' +
-        esc(when) +
-        "</b></span><span>Party <b>" +
-        p.party +
-        " hikers</b></span></div>",
-    );
-  if (i === 1) {
-    const choices = rankedLine(h, p);
-    return frame(
-      "The agent checks your entry",
-      "Picking the route.",
-      customReplay
-        ? "The agent ranks your dates and permitted route choices, then checks group size and entry cost."
-        : h.id === "jmt"
-          ? "The Valley start points to Happy Isles. The Lyell Canyon entry would skip the section your group came for."
-          : h.id === "narrows"
-            ? "This group wants to hike the whole canyon in one day. The agent selects the top-down day lottery."
-            : h.id === "angels"
-              ? "Mornings rise to the top. Each date gets the early start your group asked for."
-              : h.rules[0],
-      '<div class="choicepaper">' +
-        choices
-          .slice(0, 2)
-          .map((s, n) => "<div><b>0" + (n + 1) + "</b> " + esc(s) + "</div>")
-          .join("") +
-        "</div>",
-    );
-  }
-  if (i === 2)
-    return frame(
-      "Practice entry / " +
-        (p.period ? pretty(p.period.opens) : "Sample window"),
-      "Into the draw.",
-      "The demo agent submits one simulated entry and files the receipt.",
-      '<div class="receipt"><span>FIELD COPY</span><b>' +
-        name +
-        "</b><small>Party of " +
-        p.party +
-        " · $" +
-        h.entryFee +
-        " simulated entry</small><i>FILED</i></div>",
-    );
-  if (i === 3)
-    return frame(
-      "Lottery results / " +
-        (p.period?.result ? pretty(p.period.result) : "Result day"),
-      "Mail from the trailhead.",
-      "The draw is in. Open the envelope or let the replay reveal it.",
-      '<button class="envelope" aria-label="Open the envelope" id="openMail"><span>Open the envelope</span></button>',
-    );
-  if (won)
-    return frame(
-      "Simulated result / awarded",
-      "You’re going.",
-      h.award,
-      '<div class="badge">Permit awarded</div><div class="postactions"><button class="ghost" id="altEnding">Watch the missed draw</button></div>',
-    );
-  return frame(
-    "Simulated result / missed draw",
-    "Time for plan B.",
-    h.backup,
-    '<div class="badge">Backup found</div><div class="postactions"><button class="ghost" id="altEnding">Watch the winning draw</button></div>',
-  );
-}
-function move(index) {
-  clearTimeout(timer);
-  chapterIndex = Math.min(index, 4);
-  const i = chapterIndex;
-  const old = $("scene"),
-    fresh = old.cloneNode(false);
-  old.replaceWith(fresh);
-  fresh.innerHTML = markup(i);
-  $("segments").innerHTML = chapter
-    .map(
-      (_, n) =>
-        '<b class="' +
-        (n < i ? "done" : n === i ? (i === 4 ? "done" : "now") : "") +
-        '"></b>',
-    )
-    .join("");
-  $("film").style.setProperty("--duration", durations[i] + "ms");
-  $("filmName").textContent = info[filmH.id][0] + " / " + chapter[i];
-  $("filmCaption").textContent =
-    i === 4
-      ? "Illustrative outcome · real awards come from the agency."
-      : "Chapter " + (i + 1) + " of 5";
-  $("pause").hidden = i === 4;
-  $("next").textContent =
-    i === 4 ? "Play again" : i === 3 ? "Reveal result" : "Next scene";
-  $("bits").replaceChildren();
-  if (i === 1)
-    chime([
-      [392, 0, 0.14],
-      [494, 0.1, 0.18],
-    ]);
-  if (i === 2)
-    chime([
-      [220, 0, 0.12],
-      [330, 0.08, 0.14],
-    ]);
-  if (i === 3) {
-    chime([
-      [659, 0, 0.15],
-      [784, 0.2, 0.25],
-    ]);
-    $("openMail").onclick = revealEnvelope;
-  }
-  if (i === 4) {
-    lastBranch.set(filmH.id, won);
-    if (won) {
-      particles();
-      chime([
-        [392, 0, 0.25],
-        [494, 0.14, 0.27],
-        [587, 0.28, 0.32],
-        [784, 0.45, 0.55],
-      ]);
-    } else
-      chime([
-        [440, 0, 0.23],
-        [392, 0.18, 0.26],
-        [523, 0.43, 0.38],
-      ]);
-    $("altEnding").onclick = () => {
-      won = !won;
-      paused = false;
-      $("film").classList.remove("paused");
-      $("pause").textContent = "Pause";
-      move(3);
-    };
-  }
-  armTimer(durations[i]);
-}
-let customReplay = false;
-function startFilm(custom = null) {
-  filmH = hike;
-  const [start, end, party, notes, clock] = specimens[hike.id];
-  customReplay = Boolean(custom?.hike === hike.id);
-  filmPlan = customReplay
-    ? custom
-    : makePlan(
-        hike,
-        { start, end, party, notes, budget: 25 },
-        parsePreferences(notes),
-        clock,
-      );
-  won = lastBranch.has(hike.id) ? !lastBranch.get(hike.id) : true;
-  paused = false;
-  $("film").classList.remove("paused");
-  $("pause").textContent = "Pause";
-  $("filmImg").src = asset(hike);
-  $("filmImg").alt = credit(hike)?.alt || hike.name;
-  const d = $("theater");
-  if (!d.open) d.showModal();
-  move(0);
-}
-$("watch").onclick = startFilm;
-$("pause").onclick = pauseFilm;
-$("next").onclick = () =>
-  chapterIndex === 4
-    ? startFilm(customReplay ? filmPlan : null)
-    : chapterIndex === 3
-      ? revealEnvelope()
-      : move(chapterIndex + 1);
-$("closeFilm").onclick = () => $("theater").close();
-$("theater").addEventListener("close", () => {
-  clearTimeout(timer);
-  $("bits").replaceChildren();
-  if (audio) audio.suspend().catch(() => {});
-  sounding = false;
-  $("sound").textContent = "Sound off";
-  $("sound").setAttribute("aria-pressed", "false");
-});
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && $("theater").open && !paused && chapterIndex < 4)
-    pauseFilm();
 });

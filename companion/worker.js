@@ -1,4 +1,4 @@
-import { cleanPlan, plannerPage } from "./policy.js";
+import { cleanPlan } from "./policy.js";
 const storage = chrome.storage.session;
 const save = (run) => storage.set({ run });
 const publicStatus = (run) =>
@@ -31,11 +31,10 @@ function change(run, phase, message) {
   return save(run);
 }
 async function handle(msg, sender) {
-  if (!sender.tab || sender.frameId !== 0)
-    throw Error("Open the planner in its own tab.");
+  if (!sender.tab || (sender.frameId != null && sender.frameId !== 0))
+    throw Error("Open Trail Permit Companion in its own tab.");
   let run = await persisted();
-  if (msg.side === "planner" && plannerPage(sender.url)) {
-    if (msg.action === "ping") return true;
+  if (msg.side === "planner" && sender.url === chrome.runtime.getURL("agent.html")) {
     const owns =
       run?.owner === sender.tab.id &&
       run?.origin === new URL(sender.url).origin;
@@ -45,7 +44,7 @@ async function handle(msg, sender) {
       if (entries[drawKey(plan)] && (!run || finalStates.includes(run.phase)))
         plan.verifyOnly = true;
       if (run && !finalStates.includes(run.phase)) {
-        if (!owns) throw Error("A run is already open in another planner tab.");
+        if (!owns) throw Error("A run is already open in another companion tab.");
         if (JSON.stringify(run.plan) !== JSON.stringify(plan))
           throw Error(
             "Finish the active trip or stop its run before starting another.",
@@ -220,6 +219,7 @@ async function handle(msg, sender) {
   }
   return publicStatus(run);
 }
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   ordered(() => handle(message, sender)).then(
     (data) => reply({ data }),

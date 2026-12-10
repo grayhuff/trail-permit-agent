@@ -161,7 +161,7 @@
     }
     return count;
   }
-  // Only offer website approval when the visible checkout independently identifies every ranked row,
+  // Only offer extension approval when the visible checkout independently identifies every ranked row,
   // its order, the party, amount due, and the operator's statement about charges on award.
   function checkout() {
     const main = document.querySelector("main, [role=main]");
@@ -355,7 +355,7 @@
         });
       }
       message(
-        "Return to the planner to approve this checkout, or use the official submission button.",
+        "Return to Trail Permit Companion to approve this checkout, or use the official submission button.",
       );
       actions([]);
       return;
@@ -372,7 +372,7 @@
         "Filled " + count + " matching " + (count === 1 ? "field." : "fields.");
     message(
       (last ? last + " " : "") +
-        "Review the ranked choices, complete any remaining fields, and continue on Recreation.gov. If the planner cannot verify checkout, approve it here.",
+        "Review the ranked choices, complete any remaining fields, and continue on Recreation.gov. If the companion cannot verify checkout, approve it here.",
     );
     actions([]);
   }

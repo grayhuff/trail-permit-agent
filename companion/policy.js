@@ -6,15 +6,6 @@ const permits = {
   whitney: ["445860"],
   enchant: ["233273"],
 };
-export function plannerPage(raw) {
-  const url = new URL(raw);
-  return (
-    url.origin === "https://trail-permit-agent.huffuufffgir4.chatgpt.site" ||
-    (url.origin === "https://grayhuff.github.io" &&
-      url.pathname.startsWith("/trail-permit-agent/dist/")) ||
-    ["http://localhost:8765", "http://127.0.0.1:8765"].includes(url.origin)
-  );
-}
 export function cleanPlan(p) {
   const limits = {
     angels: [6, 7],

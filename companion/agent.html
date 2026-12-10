@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trail Permit Companion</title>
+    <link rel="stylesheet" href="agent.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Trail Permit Companion</h1>
+        <p>Prepare one lottery entry in your Recreation.gov tab.</p>
+      </header>
+      <form id="trip">
+        <label>Hike<select id="hike"></select></label>
+        <div class="fields">
+          <label
+            >Earliest hike date<input id="start" type="date" required
+          /></label>
+          <label>Latest hike date<input id="end" type="date" required /></label>
+          <label
+            >Group size<input
+              id="party"
+              type="number"
+              value="2"
+              min="1"
+              required
+          /></label>
+          <label
+            >Entry fee budget ($)<input
+              id="budget"
+              type="number"
+              value="25"
+              min="0"
+              max="999"
+              step=".01"
+              required
+          /></label>
+        </div>
+        <label
+          >Trip preferences (optional)<textarea
+            id="notes"
+            rows="2"
+            maxlength="600"
+            placeholder="Weekdays only, preferably before 9 a.m."
+          ></textarea>
+        </label>
+        <label class="lookup"
+          ><input id="lookup" type="checkbox" />Check an existing entry for this
+          draw</label
+        >
+        <button class="btn dark" type="submit">Review trip</button>
+      </form>
+      <p role="alert" id="error"></p>
+      <section id="run" aria-label="Agent run"></section>
+    </main>
+    <script type="module" src="agent.js"></script>
+  </body>
+</html>

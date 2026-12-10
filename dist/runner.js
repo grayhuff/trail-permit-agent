@@ -1,5 +1,5 @@
 import { agencyClock, pretty } from "./engine.js";
-import { applicationUrl, browserTask } from "./browser-task.js";
+import { applicationUrl, hasRecordedEntry } from "./browser-task.js";
 
 export function runPlan(hike, draft, saved) {
   const choices =
@@ -17,7 +17,7 @@ export function runPlan(hike, draft, saved) {
     party: draft.party,
     budget: draft.budget,
     choices,
-    verifyOnly: browserTask(hike, draft, saved).verifyOnly,
+    verifyOnly: hasRecordedEntry(draft, saved),
   };
 }
 export function runWindow(hike, draft, clock = agencyClock(hike)) {
@@ -56,44 +56,17 @@ export function runWindow(hike, draft, clock = agencyClock(hike)) {
       "The published application window is open. Confirm availability on the official listing.",
   };
 }
-function bridge(action, data, ms = 1800) {
-  return new Promise((resolve, reject) => {
-    const id = crypto.randomUUID();
-    const done = () => {
-      clearTimeout(timer);
-      window.removeEventListener("message", receive);
-    };
-    const receive = (e) => {
-      if (
-        e.origin !== location.origin ||
-        e.source !== window ||
-        e.data?.channel !== "trail-permit:v1:response" ||
-        e.data.id !== id
-      )
-        return;
-      done();
-      e.data.answer?.error
-        ? reject(Error(e.data.answer.error))
-        : resolve(e.data.answer?.data);
-    };
-    const timer = setTimeout(() => {
-      done();
-      reject(Error("The browser companion did not respond."));
-    }, ms);
-    window.addEventListener("message", receive);
-    window.postMessage(
-      { channel: "trail-permit:v1:request", action, id, data },
-      location.origin,
-    );
+async function request(action, data) {
+  const reply = await chrome.runtime.sendMessage({
+    side: "planner",
+    action,
+    data,
   });
+  if (!reply || reply.error)
+    throw Error(reply?.error || "Reconnect the companion tab.");
+  return reply.data;
 }
-export const activeRun = async () => {
-  try {
-    return await bridge("status");
-  } catch {
-    return null;
-  }
-};
+export const activeRun = () => request("status");
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
   if (text != null) n.textContent = text;
@@ -107,7 +80,9 @@ const money = (n) =>
 function button(label, fn, primary = false) {
   const b = el("button", label, primary ? "btn dark" : "subbtn");
   b.type = "button";
-  b.onclick = fn;
+  b.onclick = (event) => {
+    if (event.isTrusted) fn();
+  };
   return b;
 }
 function link(label, url) {
@@ -150,9 +125,7 @@ export function showRunner({
   windowInfo,
   listing,
   resumed,
-  onFallback,
   onBack,
-  onChange,
 }) {
   closeRunner();
   body.replaceChildren();
@@ -189,74 +162,6 @@ export function showRunner({
     n.append(box);
     return box;
   };
-  function setup(where) {
-    const area = el("div");
-    area.append(
-      el(
-        "p",
-        "Live runs use the free Trail Permit Companion in desktop Chrome. It works in your signed-in Recreation.gov tab.",
-      ),
-    );
-    const list = el("ol");
-    [
-      "Download and unzip the companion.",
-      "Open chrome://extensions, turn on Developer mode, and choose Load unpacked.",
-      "Select the unzipped folder, then reload this planner.",
-    ].forEach((x) => list.append(el("li", x)));
-    area.append(list);
-    const download = el("a", "Download Chrome companion (.zip)", "subbtn");
-    download.href = "./trail-permit-companion.zip";
-    download.download = "trail-permit-companion.zip";
-    area.append(download);
-    where.append(detail("Set up the Chrome companion", area));
-  }
-  function practice() {
-    header();
-    const card = panel(
-      root,
-      "Practice run",
-      "Review your mock application",
-      "The agent filled a practice entry from your ranked trip choices. All charges on this screen are simulated.",
-    );
-    card.append(
-      rows(plan),
-      el(
-        "p",
-        "Party of " +
-          plan.party +
-          " · " +
-          (hike.entryFee == null
-            ? "Practice fee $0.00"
-            : money(hike.entryFee) + " practice entry fee"),
-      ),
-      el("p", "Fee reference for this route: " + hike.fee),
-    );
-    ops(card).append(
-      button(
-        "Approve mock entry",
-        () => {
-          header();
-          const receipt = panel(
-            root,
-            "Practice receipt",
-            "Mock application complete",
-            "Your practice entry was recorded for this run. Your real trip status is unchanged.",
-          );
-          receipt.append(
-            el(
-              "p",
-              "Practice confirmation · DEMO-" +
-                crypto.randomUUID().slice(0, 8).toUpperCase(),
-              "run-code",
-            ),
-          );
-          ops(receipt).append(button("Back to run options", landing));
-        },
-        true,
-      ),
-      button("Cancel practice", landing),
-    );
-  }
   async function landing() {
     clearTimeout(timer);
     header();
@@ -287,23 +192,14 @@ export function showRunner({
     const live = button(
       plan.verifyOnly ? "Check official entry" : "Start live run",
       async () => {
-        if (!connected) {
-          const d = card.querySelector(".setup-wrap details");
-          if (d) {
-            d.open = true;
-            d.scrollIntoView({ block: "nearest" });
-          }
-          return;
-        }
         if (busy) return;
         busy = true;
         live.disabled = true;
         note.textContent = "Connecting to the official tab…";
         try {
-          const r = await bridge("start", plan, 8000);
+          const r = await request("start", plan);
           if (!disposed) {
             active = r;
-            onChange?.(r);
             showLive();
           }
         } catch (e) {
@@ -318,47 +214,23 @@ export function showRunner({
       },
       true,
     );
-    let connected = false;
     if (eligible) {
-      live.disabled = true;
-      live.dataset.permitAction = "start";
       actions.append(live);
     }
     actions.append(
-      button("Try a practice run", practice, !eligible),
       link("Official listing", listing),
+      button("Edit trip", onBack),
     );
     const note = el("p", "", "note");
     note.setAttribute("role", "status");
     card.append(note);
-    const extra = el("div", null, "setup-wrap");
-    card.append(extra);
-    if (onFallback || onBack) {
-      const links = ops(root);
-      if (onFallback) links.append(button("Open chat handoff", onFallback));
-      if (onBack) links.append(button("Back to saved trips", onBack));
-    }
-    try {
-      connected = !!(await bridge("ping"));
-    } catch {}
-    if (disposed || !card.isConnected) return;
-    if (!connected) {
-      setup(extra);
-      if (eligible) {
-        live.textContent = "Set up live run";
-        live.disabled = false;
-      }
-    } else if (eligible) {
-      live.disabled = false;
-      note.textContent = "Chrome companion connected.";
-    }
   }
   const terminal = (r) =>
     ["blocked", "receipt", "closed", "stopped"].includes(r.phase);
   async function poll() {
     if (disposed || !active || terminal(active)) return;
     try {
-      const r = await bridge("status");
+      const r = await request("status");
       if (disposed) return;
       if (!r) {
         active = {
@@ -372,7 +244,6 @@ export function showRunner({
       }
       if (JSON.stringify(r) !== JSON.stringify(active)) {
         active = r;
-        onChange?.(r);
         showLive();
         return;
       }
@@ -419,10 +290,9 @@ export function showRunner({
       busy = true;
       actions.querySelectorAll("button").forEach((b) => (b.disabled = true));
       try {
-        const next = await bridge(action, { id: r.id, ...data }, 8000);
+        const next = await request(action, { id: r.id, ...data });
         if (!disposed) {
           active = next;
-          onChange?.(next);
           showLive();
         }
       } catch (e) {
@@ -442,14 +312,13 @@ export function showRunner({
         () => act("approve", { token: r.quote.token }),
         true,
       );
-      approve.dataset.permitAction = "approve";
       actions.append(approve);
     }
     if (!["closed", "stopped"].includes(r.phase))
       actions.append(button("View official tab", () => act("focus")));
     if (!terminal(r) && r.phase !== "pending")
       actions.append(button("Stop run", () => act("stop")));
-    if (terminal(r)) actions.append(button("Back to run options", landing));
+    if (terminal(r)) actions.append(button("Plan another trip", onBack));
     if (!terminal(r)) timer = setTimeout(poll, 1200);
   }
   if (resumed) showLive();

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { HIKES } from "../dist/catalog.js";
 import { runWindow, runPlan } from "../dist/runner.js";
-import { cleanPlan, plannerPage } from "../companion/policy.js";
+import { cleanPlan } from "../companion/policy.js";
 const angels = HIKES[0];
 const draft = {
   hike: "angels",
@@ -29,7 +29,7 @@ test("uses agency-local opening and closing times and handles unconfirmed years"
   );
   assert.equal(runWindow(angels, { ...draft, period: null }).state, "unknown");
 });
-test("companion accepts each planner program and rejects foreign permits and planner paths", () => {
+test("companion accepts each planner program and rejects foreign permits", () => {
   for (const hike of HIKES) {
     const result = runPlan(hike, { ...draft, hike: hike.id }, []);
     assert.deepEqual(cleanPlan(result), result);
@@ -42,12 +42,13 @@ test("companion accepts each planner program and rejects foreign permits and pla
   assert.throws(() =>
     cleanPlan({ ...plan, choices: [{ date: "2027-02-30", option: "test" }] }),
   );
-  assert.equal(plannerPage("https://grayhuff.github.io/other"), false);
 });
 async function worker() {
   const db = {},
     sent = [];
-  let onMessage,
+  let toolbar,
+    opened = 0,
+    onMessage,
     handleRemoval,
     sendResult = { clicked: true };
   globalThis.chrome = {
@@ -67,7 +68,12 @@ async function worker() {
       },
       onRemoved: { addListener: (f) => (handleRemoval = f) },
     },
-    runtime: { onMessage: { addListener: (f) => (onMessage = f) } },
+    action: { onClicked: { addListener: (f) => (toolbar = f) } },
+    runtime: {
+      getURL: (path) => "chrome-extension://test/" + path,
+      openOptionsPage: async () => opened++,
+      onMessage: { addListener: (f) => (onMessage = f) },
+    },
   };
   await import("../companion/worker.js?test=" + crypto.randomUUID());
   const emit = (
@@ -75,6 +81,7 @@ async function worker() {
     action,
     extra = {},
     tabId = side === "planner" ? 10 : 20,
+    url,
   ) =>
     new Promise((resolve) =>
       onMessage(
@@ -83,9 +90,10 @@ async function worker() {
           frameId: 0,
           tab: { id: tabId },
           url:
-            side === "planner"
-              ? "https://grayhuff.github.io/trail-permit-agent/dist/"
-              : "https://www.recreation.gov/permits/4675310",
+            url ??
+            (side === "planner"
+              ? "chrome-extension://test/agent.html"
+              : "https://www.recreation.gov/permits/4675310"),
         },
         resolve,
       ),
@@ -93,6 +101,10 @@ async function worker() {
   return {
     db,
     sent,
+    toolbar: async () => {
+      await toolbar();
+      return opened;
+    },
     emit,
     close: (id) => handleRemoval(id),
     simulate: (v) => (sendResult = v),
@@ -180,4 +192,22 @@ test("blocks early receipts, denied pages and read-only trips", async () => {
   await w.emit("official", "blocked", { id: r.id });
   assert.equal(w.db.run.phase, "blocked");
   assert.equal((await w.emit("official", "attach")).data, null);
+});
+
+test("toolbar opens the standalone agent and only its own page can start an entry", async () => {
+  const w = await worker();
+  assert.equal(await w.toolbar(), 1);
+  const denied = await w.emit(
+    "planner",
+    "start",
+    { data: plan },
+    10,
+    "https://grayhuff.github.io/trail-permit-agent/dist/",
+  );
+  assert.equal(denied.data, null);
+  assert.equal(w.db.run, undefined);
+  assert.equal(
+    (await w.emit("planner", "start", { data: plan })).data.phase,
+    "opened",
+  );
 });

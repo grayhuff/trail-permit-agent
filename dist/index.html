@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#183a2e" />
     <meta
       name="description"
-      content="Plan six coveted wilderness permits and play a cinematic lottery season from trailhead to results day."
+      content="Plan six wilderness permits, apply manually on Recreation.gov, or download the Chrome extension to run the permit agent."
     />
     <title>Trail Permit Agent · Field Station</title>
     <link rel="icon" href="data:," />
@@ -22,7 +22,7 @@
         >
         <nav aria-label="Main">
           <a href="#field">Field guide</a><a href="#planner">Trip planner</a
-          ><button id="runStatus" class="navbtn" hidden>Run status</button><button id="savedBtn" class="navbtn">
+          ><a href="#extension">Chrome extension</a><button id="savedBtn" class="navbtn">
             Saved trips <b id="savedCount">0</b>
           </button>
         </nav>
@@ -45,10 +45,9 @@
             <h1 id="routeTitle"></h1>
             <p id="tagline"></p>
           </div>
-          <div class="heroplay">
-            <button id="watch" class="btn orange">
-              <span class="playdot">▶</span> Play permit season</button
-            ><small>Interactive lottery demo · sound optional</small>
+          <div class="hero-actions">
+            <a id="manualLink" class="btn orange" target="_blank" rel="noopener">Apply manually on Recreation.gov</a>
+            <a class="extension-link" href="#extension">Get the Chrome extension</a>
           </div>
         </div>
       </section>
@@ -115,13 +114,29 @@
               ></textarea>
             </label>
             <div class="formbottom">
-              <button class="btn dark" type="submit" id="runTrip">Run permit agent</button>
-              <button class="subbtn" type="submit">Prepare my plan</button>
+              <button class="btn dark" type="submit">Prepare my plan</button>
             </div>
           </form>
           <div id="planOutput" aria-live="polite"></div>
         </section>
       </div>
+      <section id="extension" class="card extension-card" aria-labelledby="extensionTitle">
+        <div>
+          <h2 id="extensionTitle">Trail Permit Companion</h2>
+          <p>Run the permit agent from desktop Chrome. Choose your hike and dates in the extension, then review the fees before you approve an entry.</p>
+        </div>
+        <div>
+          <a class="btn dark" href="./trail-permit-companion.zip" download="trail-permit-companion.zip">Download Chrome extension (.zip)</a>
+          <details>
+            <summary>Install and run in Chrome</summary>
+            <ol>
+              <li>Download and unzip the extension.</li>
+              <li>Open <code>chrome://extensions</code>, turn on <strong>Developer mode</strong>, and select <strong>Load unpacked</strong>. Choose the folder containing <code>manifest.json</code>.</li>
+              <li>Open <strong>Trail Permit Companion</strong> from Chrome’s Extensions menu. Choose your hike and dates, then review the trip and start the agent.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
     </main>
     <footer class="wrap foot">
       <span>Trail Permit Agent · Independent project</span>
@@ -135,37 +150,6 @@
         >
       </div>
     </footer>
-    <dialog id="theater" aria-labelledby="filmName">
-      <div class="film" id="film">
-        <img class="filmphoto" id="filmImg" alt="" />
-        <div class="filmshade"></div>
-        <div class="filmhead">
-          <span class="flag"><i></i> Simulated season</span>
-          <div>
-            <button id="sound" class="ghost" aria-pressed="false">
-              Sound off</button
-            ><button class="xbtn" aria-label="Close replay" id="closeFilm">
-              ×
-            </button>
-          </div>
-        </div>
-        <div id="scene" aria-live="polite"></div>
-        <div id="bits" aria-hidden="true"></div>
-        <div class="transport">
-          <div class="segments" id="segments"></div>
-          <div class="transrow">
-            <div>
-              <div class="over" id="filmName"></div>
-              <small id="filmCaption"></small>
-            </div>
-            <div class="transportbtn">
-              <button id="pause" class="ghost">Pause</button
-              ><button id="next" class="btn orange">Next scene</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </dialog>
     <dialog id="sheet" aria-labelledby="sheetTitle">
       <div class="sheethead">
         <h2 id="sheetTitle">Saved trips</h2>
