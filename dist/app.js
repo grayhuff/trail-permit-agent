@@ -1,4 +1,5 @@
 import { HIKES } from "./catalog.js";
+import { applicationUrl, browserTask } from "./browser-task.js";
 import {
   makePlan,
   agencyClock,
@@ -190,19 +191,6 @@ function scheduleText(p, h) {
       : "See the agency guide for the park-local cutoff.")
   );
 }
-function applicationUrl(h, p) {
-  if (h.id !== "angels" || !p) return h.apply;
-  const m = Number(p.target.slice(5, 7)),
-    season =
-      m >= 3 && m <= 5
-        ? "spring"
-        : m >= 6 && m <= 8
-          ? "summer"
-          : m >= 9 && m <= 11
-            ? "fall"
-            : "winter";
-  return h.windowData.seasonalLinks[season];
-}
 const officialLink = (h, p) =>
   '<a class="subbtn" href="' +
   esc(applicationUrl(h, p)) +
@@ -276,10 +264,11 @@ $("tripForm").addEventListener("submit", async (e) => {
           esc(understood.join(", ") || "No supported preferences detected") +
           ". Review your original notes before entering.</p>"
         : "") +
-      '<div class="actions"><button class="btn dark" id="saveIt">Save trip</button><button class="subbtn" id="playMine">Play my trip’s demo</button>' +
+      '<div class="actions"><button class="btn dark" id="saveIt">Save trip</button><button class="subbtn" id="useAgent">Use browser agent</button><button class="subbtn" id="playMine">Play my trip’s demo</button>' +
       officialLink(active, plan) +
       "</div></div>";
     $("playMine").onclick = () => startFilm(plan);
+    $("useAgent").onclick = () => showBrowserTask(active, plan);
     $("saveIt").onclick = () => {
       const old = plans.find((p) => p.id === plan.id);
       if (old) plan = { ...plan, state: old.state };
@@ -302,6 +291,35 @@ const sheet = $("sheet");
 function openSheet(title) {
   $("sheetTitle").textContent = title;
   if (!sheet.open) sheet.showModal();
+}
+function showBrowserTask(hike, draft, fromSaved = false) {
+  const {task, verifyOnly} = browserTask(hike, draft, plans);
+  openSheet(verifyOnly ? "Check an existing entry" : "Use your browser agent");
+  const body = $("sheetBody");
+  body.innerHTML = '<p>Copy this trip into a ChatGPT Work conversation with browser access. The agent opens the official listing and checks your account for an existing entry.</p>' +
+    (verifyOnly ? '<p>A saved trip already records an entry for this draw. This task only checks its status.</p>' :
+    '<p>The agent will show you the dates and fees at checkout. You decide whether to submit.</p>') +
+    '<label for="browserTaskText">Browser task</label><textarea id="browserTaskText" rows="7" readonly></textarea>' +
+    '<div class="actions"><button class="btn dark" id="copyTask">Copy trip task</button><a class="subbtn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></div><p id="copyStatus" class="note" role="status"></p>';
+  const field = $("browserTaskText");
+  field.value = task;
+  $("copyTask").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(task);
+      $("copyStatus").textContent = "Copied. Paste the task in your browser-enabled conversation.";
+    } catch {
+      field.focus();
+      field.select();
+      $("copyStatus").textContent = "The task is selected. Use your device’s Copy command.";
+    }
+  };
+  if (fromSaved) {
+    const back = document.createElement("button");
+    back.className = "subbtn";
+    back.textContent = "Back to saved trips";
+    back.onclick = savedSheet;
+    body.append(back);
+  }
 }
 $("creditsBtn").onclick = () => {
   openSheet("Field photography");
@@ -373,6 +391,7 @@ function savedSheet() {
       b.onclick = fn;
       controls.append(b);
     };
+    button("Use browser agent", () => showBrowserTask(h, p, true));
     if (p.state === "Planned") button("Mark entered", () => update("Entered"));
     if (p.state === "Entered") {
       button("Record award", () => update("Awarded"));

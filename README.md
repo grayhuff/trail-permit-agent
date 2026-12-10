@@ -8,6 +8,10 @@ Choose a hike and press **Play permit season**. A five-scene replay follows a pa
 
 Choose dates, party size, an application-fee budget and optional preferences. The planner ranks eligible combinations, prepares one application at a time and links to the official application. A Yosemite Valley start prefers Happy Isles. A top-down Narrows day trip uses the two-day lottery. **Play my trip’s demo** loads your own draft into the replay.
 
+Choose **Use browser agent** on a draft or saved trip. Copy the task into a ChatGPT Work conversation with interactive browser access. It carries the official listing, ranked entries, party size and entry-fee budget. The assistant checks the live form and application history and presents the exact checkout for approval. An existing recorded entry generates a status lookup. The public planner sends the trip to the clipboard only when you press **Copy trip task**.
+
+The filing step runs in the connected assistant’s browser. It depends on the operator allowing the interaction, an open application window, sign-in and any transaction confirmation the browser requires. Recreation.gov describes countermeasures for automated bookings, including some individual bookings. A site denial ends automated interaction. A receipt or matching official history record establishes that an application was filed. [Recreation.gov FAQ](https://www.recreation.gov/faq)
+
 Save drafts in your browser and mark each as entered, awarded or missed once you hear from the operator. Export dated reminders to your calendar. After recording a result, export the updated reminders and remove any obsolete events from your calendar. A season with unpublished dates offers a reminder to check the official listing. Agency cutoffs are in the permit program’s local time.
 
 | Route | Permit covered |
