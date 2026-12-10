@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#183a2e" />
+    <meta
+      name="description"
+      content="Plan six coveted wilderness permits and play a cinematic lottery season from trailhead to results day."
+    />
+    <title>Trail Permit Agent · Field Station</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#field">Skip to field guide</a>
+    <header class="top">
+      <div class="wrap topin">
+        <a class="brand" href="#field" aria-label="Trail Permit Agent home"
+          ><span class="brandicon" aria-hidden="true">⛰</span
+          ><span>Trail Permit Agent</span></a
+        >
+        <nav aria-label="Main">
+          <a href="#field">Field guide</a><a href="#planner">Trip planner</a
+          ><button id="savedBtn" class="navbtn">
+            Saved trips <b id="savedCount">0</b>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="field">
+      <section id="hero" class="hero" aria-labelledby="routeTitle">
+        <img id="heroImg" alt="" />
+        <div class="heroshade"></div>
+        <div class="herotop">
+          <span class="flag"><i></i> Wilderness permit series</span>
+          <div class="roundmark" aria-hidden="true">
+            <span>FIELD STATION</span><strong>✳</strong
+            ><span>PERMIT SEASON</span>
+          </div>
+        </div>
+        <div class="herobottom">
+          <div>
+            <div class="over" id="heroLoc"></div>
+            <h1 id="routeTitle"></h1>
+            <p id="tagline"></p>
+          </div>
+          <div class="heroplay">
+            <button id="watch" class="btn orange">
+              <span class="playdot">▶</span> Play permit season</button
+            ><small>Interactive lottery demo · sound optional</small>
+          </div>
+        </div>
+      </section>
+      <section class="routebox" aria-labelledby="routesTitle">
+        <div class="sectionhead">
+          <h2 id="routesTitle">Choose a trail</h2>
+          <span class="mono">6 routes / Western U.S.</span>
+        </div>
+        <div
+          id="routes"
+          class="routes"
+          aria-label="Choose a featured trail"
+        ></div>
+      </section>
+      <div class="lower">
+        <section class="brief card">
+          <div class="over ink">From the field guide</div>
+          <h2 id="briefTitle">Permit briefing</h2>
+          <p id="summary"></p>
+          <dl id="facts"></dl>
+          <details>
+            <summary>Route rules and official sources</summary>
+            <ul id="rules"></ul>
+            <div id="sources"></div>
+          </details>
+        </section>
+        <section id="planner" class="card planner">
+          <div class="over ink">Personal trip planner</div>
+          <h2>Build a permit plan</h2>
+          <form id="tripForm">
+            <div class="formgrid">
+              <label
+                >Earliest hike date<input
+                  id="start"
+                  type="date"
+                  required /></label
+              ><label
+                >Latest hike date<input id="end" type="date" required /></label
+              ><label
+                >Group size<input
+                  id="party"
+                  type="number"
+                  min="1"
+                  max="99"
+                  value="2"
+                  required /></label
+              ><label
+                >Entry fee budget ($)<input
+                  id="budget"
+                  type="number"
+                  min="0"
+                  max="999"
+                  step=".01"
+                  value="25"
+                  required
+              /></label>
+            </div>
+            <label
+              >Trip preferences <small>(optional)</small
+              ><textarea
+                id="notes"
+                maxlength="600"
+                placeholder="For example, weekdays only. We prefer mornings."
+              ></textarea>
+            </label>
+            <div class="formbottom">
+              <button class="btn dark" type="submit">Prepare my plan</button
+              ><span>Entry fees per application</span>
+            </div>
+          </form>
+          <div id="planOutput" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap foot">
+      <span>Trail Permit Agent · Independent project</span>
+      <div>
+        <button id="creditsBtn">Photo credits</button
+        ><a
+          href="https://github.com/grayhuff/trail-permit-agent"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+      </div>
+    </footer>
+    <dialog id="theater" aria-labelledby="filmName">
+      <div class="film" id="film">
+        <img class="filmphoto" id="filmImg" alt="" />
+        <div class="filmshade"></div>
+        <div class="filmhead">
+          <span class="flag"><i></i> Simulated season</span>
+          <div>
+            <button id="sound" class="ghost" aria-pressed="false">
+              Sound off</button
+            ><button class="xbtn" aria-label="Close replay" id="closeFilm">
+              ×
+            </button>
+          </div>
+        </div>
+        <div id="scene" aria-live="polite"></div>
+        <div id="bits" aria-hidden="true"></div>
+        <div class="transport">
+          <div class="segments" id="segments"></div>
+          <div class="transrow">
+            <div>
+              <div class="over" id="filmName"></div>
+              <small id="filmCaption"></small>
+            </div>
+            <div class="transportbtn">
+              <button id="pause" class="ghost">Pause</button
+              ><button id="next" class="btn orange">Next scene</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="sheethead">
+        <h2 id="sheetTitle">Saved trips</h2>
+        <button id="closeSheet" class="xbtn" aria-label="Close panel">×</button>
+      </div>
+      <div id="sheetBody"></div>
+    </dialog>
+    <noscript>This interactive field guide needs JavaScript.</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

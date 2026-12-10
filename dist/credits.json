@@ -1,0 +1,62 @@
+[
+  {
+    "id": "angels-landing",
+    "title": "AngelsLandingRidge",
+    "author": "Bearclause",
+    "source": "https://commons.wikimedia.org/wiki/File:AngelsLandingRidge.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:AngelsLandingRidge.jpg#Licensing",
+    "changes": "Resized and converted to WebP. The layout crops the photo. The photo retains its original license or public-domain status.",
+    "alt": "The steep sandstone ridge of Angels Landing seen from Scout Lookout."
+  },
+  {
+    "id": "jmt",
+    "title": "Mt Lyell from Donahue shoulder",
+    "author": "Dcrjsr",
+    "source": "https://commons.wikimedia.org/wiki/File:Mt_Lyell_from_Donahue_shoulder.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized and converted to WebP. Cropped for display. The adapted photo retains the indicated license.",
+    "alt": "Mount Lyell seen from the John Muir Trail on the north shoulder of Donohue Pass."
+  },
+  {
+    "id": "half-dome",
+    "title": "Yosemite National Park's Half Dome at sunset (Unsplash)",
+    "author": "Pierre Le Vaillant",
+    "source": "https://commons.wikimedia.org/wiki/File:Yosemite_National_Park%27s_Half_Dome_at_sunset_(Unsplash).jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and converted to WebP. Cropped for display. The adapted photo retains the indicated license.",
+    "alt": "Sunset light grazes the face of Half Dome in Yosemite National Park."
+  },
+  {
+    "id": "narrows",
+    "title": "Zion Narrows Panorama",
+    "author": "Ngooding1",
+    "source": "https://commons.wikimedia.org/wiki/File:Zion_Narrows_Panorama.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP. Cropped for display. The adapted photo retains the indicated license.",
+    "alt": "The North Fork of the Virgin River between the walls of the Zion Narrows."
+  },
+  {
+    "id": "whitney",
+    "title": "Mount Whitney, east face, from Trail Camp, Sept. 17, 2014 - panoramio",
+    "author": "Mark and Jan Rice",
+    "source": "https://commons.wikimedia.org/wiki/File:Mount_Whitney,_east_face,_from_Trail_Camp,_Sept._17,_2014_-_panoramio.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Resized and converted to WebP. The layout crops the photo. The photo retains its original license or public-domain status.",
+    "alt": "Dawn light turns the east face of Mount Whitney gold above Trail Camp."
+  },
+  {
+    "id": "enchantments",
+    "title": "The Temple in Enchantments",
+    "author": "Matthew Tharp / U.S. Forest Service, Pacific Northwest Region",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Temple_in_Enchantments.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:The_Temple_in_Enchantments.jpg#Licensing",
+    "changes": "Resized and converted to WebP. The layout crops the photo. The photo retains its original license or public-domain status.",
+    "alt": "Golden alpine larches and lakes below the Temple in the Enchantments."
+  }
+]
