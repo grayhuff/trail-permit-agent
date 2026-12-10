@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Trail Permit Companion",
+  "version": "1.1.0",
+  "description": "Plan and run a trail permit application in your own Recreation.gov tab.",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.recreation.gov/*"
+      ],
+      "js": [
+        "official.js"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "Open Trail Permit Companion"
+  },
+  "options_ui": {
+    "page": "agent.html",
+    "open_in_tab": true
+  }
+}
